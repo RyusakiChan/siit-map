@@ -6,7 +6,7 @@ A phone-first 3D web map of the 5-floor SIIT Main Building at Thammasat Universi
 
 ## Help us
 
-Study or work at SIIT? You can add a missing room name, opening hours or a photo in your browser, no code needed. Start with [CONTRIBUTING.md](CONTRIBUTING.md) ([ภาษาไทย](CONTRIBUTING.md#ช่วยทำ-siit-map)) and the [job list](https://github.com/RyusakiChan/siit-map/issues).
+Anyone can contribute. If you can visit the building, add a missing room name, opening hours or a photo in your browser, no code needed. If you can't, pick a code job. Start with [CONTRIBUTING.md](CONTRIBUTING.md) ([ภาษาไทย](CONTRIBUTING.md#ช่วยทำ-siit-map)) and the [job list](https://github.com/RyusakiChan/siit-map/issues).
 
 ## Requirements
 

@@ -4,11 +4,11 @@
 
 SIIT Map shows the Main Building at Rangsit: https://ryusakichan.github.io/siit-map/
 
-Many rooms still have no opening hours, photo or Thai name. If you study or work here, you can fix that. You need a free GitHub account. Most jobs need no code.
+Anyone can help. Many rooms still have no opening hours, photo or Thai name, and those jobs need a visit to the building. The code jobs can be done from anywhere. All you need is a free GitHub account.
 
 ## Pick a job
 
-1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). Jobs marked `good first issue` need no code.
+1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). Jobs marked `good first issue` need no code. Jobs marked `visit` need someone in the building, and jobs marked `code` don't.
 2. Write "I'll take this" under the job, so two people don't do the same one.
 3. Seen something that isn't on the list? Fix it, or report it with **New issue**.
 
@@ -24,7 +24,7 @@ All rooms are in one file: [`src/data/building.json`](src/data/building.json).
    "nameTh": "ศูนย์ถ่ายเอกสาร",
    "hours": "Mon–Fri 8:00–17:00",
    "contact": "copy@example.com",
-   "description": "Printing and copying for students. Pay in cash or by QR.",
+   "description": "Printing and copying. Pay in cash or by QR.",
    ```
 
 4. Press **Commit changes**, then **Propose changes**, then **Create pull request**.
@@ -74,11 +74,11 @@ What you add is shared under the project's licenses: code under MIT, building da
 
 SIIT Map คือแผนที่ตึกหลัก SIIT ที่รังสิต: https://ryusakichan.github.io/siit-map/
 
-ตอนนี้หลายห้องยังไม่มีเวลาเปิดปิด รูป หรือชื่อภาษาไทย ถ้าคุณเรียนหรือทำงานที่นี่ คุณช่วยเติมได้ แค่มีบัญชี GitHub (สมัครฟรี) งานส่วนใหญ่ไม่ต้องเขียนโค้ด
+ใครก็ช่วยได้ ตอนนี้หลายห้องยังไม่มีเวลาเปิดปิด รูป หรือชื่อภาษาไทย งานพวกนี้ต้องไปดูที่ตึก ส่วนงานเขียนโค้ดทำจากที่ไหนก็ได้ แค่มีบัญชี GitHub (สมัครฟรี)
 
 ## เลือกงาน
 
-1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) งานที่ติดป้าย `good first issue` ไม่ต้องเขียนโค้ด
+1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) งานที่ติดป้าย `good first issue` ไม่ต้องเขียนโค้ด ป้าย `visit` คือต้องไปดูที่ตึก ส่วนป้าย `code` ทำจากที่ไหนก็ได้
 2. พิมพ์ใต้งานนั้นว่า "ขอทำงานนี้" จะได้ไม่ทำซ้ำกับคนอื่น
 3. เจออะไรผิดที่ไม่มีในรายการ แก้ได้เลย หรือกด **New issue** เพื่อแจ้งเรา
 

@@ -4,11 +4,11 @@
 
 SIIT Map shows the Main Building at Rangsit: https://ryusakichan.github.io/siit-map/
 
-Anyone can help. Many rooms still have no opening hours, photo or Thai name, and those jobs need a visit to the building. The code jobs can be done from anywhere. All you need is a free GitHub account.
+Anyone can help. Many rooms still have no opening hours, photo or Thai name, and those jobs need a visit to the building. The other jobs can be done from anywhere. All you need is a free GitHub account.
 
 ## Pick a job
 
-1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). Jobs marked `good first issue` need no code. Jobs marked `visit` need someone in the building, and jobs marked `code` don't.
+1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). Jobs marked `good first issue` are a good start. `visit` means you need to be in the building, `code` means the job needs programming, and `room info` can be done from home without code.
 2. Write "I'll take this" under the job, so two people don't do the same one.
 3. Seen something that isn't on the list? Fix it, or report it with **New issue**.
 
@@ -74,11 +74,11 @@ What you add is shared under the project's licenses: code under MIT, building da
 
 SIIT Map คือแผนที่ตึกหลัก SIIT ที่รังสิต: https://ryusakichan.github.io/siit-map/
 
-ใครก็ช่วยได้ ตอนนี้หลายห้องยังไม่มีเวลาเปิดปิด รูป หรือชื่อภาษาไทย งานพวกนี้ต้องไปดูที่ตึก ส่วนงานเขียนโค้ดทำจากที่ไหนก็ได้ แค่มีบัญชี GitHub (สมัครฟรี)
+ใครก็ช่วยได้ ตอนนี้หลายห้องยังไม่มีเวลาเปิดปิด รูป หรือชื่อภาษาไทย งานพวกนี้ต้องไปดูที่ตึก ส่วนงานอื่นทำจากที่ไหนก็ได้ แค่มีบัญชี GitHub (สมัครฟรี)
 
 ## เลือกงาน
 
-1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) งานที่ติดป้าย `good first issue` ไม่ต้องเขียนโค้ด ป้าย `visit` คือต้องไปดูที่ตึก ส่วนป้าย `code` ทำจากที่ไหนก็ได้
+1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) งานที่ติดป้าย `good first issue` เหมาะกับการเริ่ม ป้าย `visit` คือต้องไปดูที่ตึก ป้าย `code` คือต้องเขียนโค้ด ส่วน `room info` ทำจากที่บ้านได้โดยไม่ต้องเขียนโค้ด
 2. พิมพ์ใต้งานนั้นว่า "ขอทำงานนี้" จะได้ไม่ทำซ้ำกับคนอื่น
 3. เจออะไรผิดที่ไม่มีในรายการ แก้ได้เลย หรือกด **New issue** เพื่อแจ้งเรา
 

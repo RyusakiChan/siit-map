@@ -337,7 +337,9 @@ html {
 }
 
 .status-text {
+  margin: 0;
   font-size: 13px;
+  font-weight: inherit;
   color: var(--muted);
 }
 

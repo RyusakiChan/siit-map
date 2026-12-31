@@ -96,7 +96,7 @@ export default function App() {
   }, [layer])
 
   return (
-    <div className={lang === 'th' ? 'app lang-th' : 'app'}>
+    <main className={lang === 'th' ? 'app lang-th' : 'app'}>
       <MapPlaceholder done={sceneReady} />
       <Suspense fallback={null}>
         <div className={sceneReady ? 'scene-fade is-ready' : 'scene-fade'} data-scene-ready={sceneReady}>
@@ -122,6 +122,6 @@ export default function App() {
       <AskButton />
       <AssistantSheet />
       <Toast />
-    </div>
+    </main>
   )
 }

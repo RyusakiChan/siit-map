@@ -1,4 +1,4 @@
-name: Room information is wrong or missing (ข้อมูลห้องผิดหรือขาด)
+name: Room information is wrong or missing (ข้อมูลห้องผิดหรือไม่ครบ)
 description: A name, opening hours, place or photo on the map is not right.
 labels: ["room info"]
 body:
@@ -12,7 +12,7 @@ body:
   - type: textarea
     id: what
     attributes:
-      label: What should the map say? แผนที่ควรบอกว่าอะไร
+      label: What should the map say? ข้อมูลบนแผนที่ควรเป็นอะไร
     validations:
       required: true
   - type: input

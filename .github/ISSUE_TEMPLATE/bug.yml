@@ -5,13 +5,13 @@ body:
   - type: textarea
     id: what
     attributes:
-      label: What happened, and what did you expect? เกิดอะไรขึ้น และคิดว่าควรเป็นอย่างไร
+      label: What happened, and what did you expect? เกิดอะไรขึ้น และคิดว่าควรเป็นแบบไหน
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: How can we see it too? ทำอย่างไรถึงจะเจอ
+      label: How can we see it too? ต้องทำขั้นตอนไหนถึงจะเจอ
       placeholder: "1. Open floor 2  2. Tap 1-211  3. ..."
   - type: input
     id: device

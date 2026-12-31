@@ -15,7 +15,7 @@ export function TopBar() {
   const openSearch = useAppStore((s) => s.openSearch)
   const selected = useAppStore((s) => (s.selectedRoomId ? roomById.get(s.selectedRoomId) : undefined))
   return (
-    <div className="topbar">
+    <nav className="topbar">
       <button type="button" className="field" onClick={() => openSearch()} aria-label={t('searchLabel')}>
         <SearchIcon />
         <span className={selected ? 'field-text' : 'field-text placeholder'}>{selected ? roomName(selected, lang) : t('searchPlaceholder')}</span>
@@ -32,7 +32,7 @@ export function TopBar() {
       <button type="button" className="square-btn" aria-label={t('aboutLabel')} onClick={() => go('/about')}>
         <InfoIcon />
       </button>
-    </div>
+    </nav>
   )
 }
 
@@ -63,9 +63,9 @@ export function StatusRow() {
   return (
     <div className={away ? 'status-row is-away' : 'status-row'}>
       {data.building.sampleData && <span className="sample-badge">{t('sampleData')}</span>}
-      <span className="status-text">
+      <h1 className="status-text">
         {t('buildingName')} · {view === 'all' ? t('allFloors') : t('floor', { n: view })}
-      </span>
+      </h1>
       {hl && (
         <button type="button" className="chip chip-on" onClick={() => highlightDept(null)}>
           {t('showingDept', { name: deptName(hl, lang) })}

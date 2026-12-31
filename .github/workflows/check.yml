@@ -1,0 +1,23 @@
+name: Check a pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+# Read-only: a pull request from a fork gets no secrets and publishes nothing.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

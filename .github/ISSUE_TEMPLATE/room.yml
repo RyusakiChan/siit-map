@@ -1,0 +1,24 @@
+name: Room information is wrong or missing (ข้อมูลห้องผิดหรือขาด)
+description: A name, opening hours, place or photo on the map is not right.
+labels: ["room info"]
+body:
+  - type: input
+    id: room
+    attributes:
+      label: Which room and floor? ห้องไหน ชั้นไหน
+      placeholder: 1-308, floor 3
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should the map say? แผนที่ควรบอกว่าอะไร
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: How do you know? รู้จากไหน
+      placeholder: I read the sign on the door today. ไปอ่านป้ายหน้าห้องมาวันนี้
+    validations:
+      required: true

@@ -173,8 +173,9 @@ function pinOf(id: string): HerePin | null {
 }
 
 function loadLang(): Lang {
-  // English by default (PLAN.md); only a remembered choice changes it.
-  return readStore('siit-map.lang') === 'th' ? 'th' : 'en'
+  const saved = readStore('siit-map.lang')
+  if (saved === 'en' || saved === 'th') return saved
+  return /^th(?:-|$)/i.test(globalThis.navigator?.language ?? '') ? 'th' : 'en'
 }
 
 export const useAppStore = create<AppState>((set, get) => ({

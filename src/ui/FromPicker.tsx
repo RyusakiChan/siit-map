@@ -7,6 +7,7 @@ import { go, routeHashPath } from '../router'
 import { search } from '../search'
 import { recentScanId, useAppStore } from '../state/store'
 import { roomColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { SearchIcon } from './Icons'
 
 /** "Directions to X": pick where the route starts. Opens when no QR was scanned in the last 30 minutes. */
@@ -16,6 +17,7 @@ export function FromPicker() {
   const picker = useAppStore((s) => s.fromPicker)
   const closeFromPicker = useAppStore((s) => s.closeFromPicker)
   const [query, setQuery] = useState('')
+  const palette = usePalette()
   const dest = picker ? roomById.get(picker.toId) : undefined
   const results = useMemo(() => (query.trim() ? search(query, data).rooms : []), [query])
   if (!picker || !dest) return null
@@ -74,7 +76,7 @@ export function FromPicker() {
             return (
               <li key={room.id}>
                 <button type="button" className="row" onClick={() => choose(room)}>
-                  <span className="row-bar" style={{ background: roomColor(room).top }} aria-hidden="true" />
+                  <span className="row-bar" style={{ background: roomColor(room, palette).top }} aria-hidden="true" />
                   <span className="mono row-num">{room.number ?? ''}</span>
                   <span className="row-main">
                     <span className="row-title">{roomName(room, lang)}</span>

@@ -1,9 +1,9 @@
 import { buildingData } from '../data'
-import { slotColor, type RoomColor } from './slots'
+import { slotColors, slotColorsDark, type RoomColor } from './slots'
 import type { Department, Room, RoomType } from '../data/types'
 
-/** Pastel Mauve tokens from docs/design/ui-spec.md. */
-export const tokens = {
+/** Pastel Mauve tokens from docs/design/ui-spec.md. The ones the page shares are also in src/index.css. */
+const tokens = {
   ground: '#F3F1F3',
   surface: '#FFFFFF',
   ink: '#1D161E',
@@ -25,7 +25,42 @@ export const tokens = {
   voidFloor: '#E2D9E4',
   dimmedTop: '#EBE6EC',
   dimmedSide: '#D6CFD7',
+  tread: '#CFC7D0',
+  liftDoor: '#CFC7D0',
+  liftDoorDim: '#DDD6DE',
+  logoDim: '#E3DEE4', // multiplied with a dimmed logo picture
 }
+
+/** The same tokens for a phone in dark mode: a dark plum map, with light outlines and number tags. */
+const darkTokens: typeof tokens = {
+  ground: '#171218',
+  surface: '#231C25',
+  ink: '#F3ECF4',
+  muted: '#B9ACBC',
+  line: '#3F3542',
+  actionFill: '#6B2450',
+  actionEdge: '#B0508A',
+  selectedFloorFill: '#4B1B38',
+  selectedFloorLabel: '#FFB0D8',
+  youAreHere: '#F6339A',
+  skyTop: '#1B151D',
+  skyBottom: '#131015',
+  slabTop: '#29212C',
+  slabTopViewed: '#312834',
+  slabSide: '#221A25',
+  slabSideShade: '#1B141D',
+  slabRim: '#6A5C6E',
+  voidFloor: '#1F1822',
+  dimmedTop: '#3B313E',
+  dimmedSide: '#2D2430',
+  tread: '#8A7F8D',
+  liftDoor: '#9A8F9D',
+  liftDoorDim: '#4A3F4D',
+  logoDim: '#6F6672',
+}
+
+/** Ink of printed things (the QR poster, the pin's dot in its white ring): dark in both modes. */
+export const PRINT_INK = tokens.ink
 
 export { slotColors, slotColor, type RoomColor } from './slots'
 
@@ -65,24 +100,53 @@ export function tintKeyOf(type: RoomType): TintKey | 'circulation' {
   }
 }
 
-export const circulation: RoomColor = { top: '#A89EA9', side: '#8F8490', badge: tokens.muted }
+const circulation: RoomColor = { top: '#A89EA9', side: '#8F8490', badge: tokens.muted }
 
-export const deptColor = (dept: Pick<Department, 'colorSlot'> | undefined): RoomColor | undefined => slotColor(dept?.colorSlot)
+/** Every colour the app picks in code, for one mode. Components read the current one with usePalette(). */
+export interface Palette {
+  name: 'light' | 'dark'
+  tokens: typeof tokens
+  /** The 8 department slots, in the order of slotColors. */
+  slots: RoomColor[]
+  typeTints: Record<TintKey, RoomColor>
+  /** Lifts and stairs. */
+  circulation: RoomColor
+}
+
+export const lightPalette: Palette = { name: 'light', tokens, slots: slotColors, typeTints, circulation }
+
+export const darkPalette: Palette = {
+  name: 'dark',
+  tokens: darkTokens,
+  slots: slotColorsDark,
+  // The light tints at about half the lightness, with more colour so they stay apart on the dark slab.
+  typeTints: {
+    study: { top: '#675185', side: '#47365E', badge: darkTokens.muted },
+    office: { top: '#785468', side: '#543948', badge: darkTokens.muted },
+    library: { top: '#4A6A4B', side: '#314A31', badge: darkTokens.muted },
+    facility: { top: '#416971', side: '#2A494E', badge: darkTokens.muted },
+    other: { top: '#6A5E6D', side: '#49404B', badge: darkTokens.muted },
+  },
+  circulation: { top: '#7D727F', side: '#574D5A', badge: darkTokens.muted },
+}
+
+export const deptColor = (dept: Pick<Department, 'colorSlot'> | undefined, palette = lightPalette): RoomColor | undefined =>
+  dept && palette.slots[dept.colorSlot]
 
 const deptBySlot = new Map(buildingData.departments.map((d) => [d.id, d]))
 
-export function roomColor(room: Room): RoomColor {
-  if (room.type === 'stairs' || room.type === 'elevator') return circulation
+export function roomColor(room: Room, palette = lightPalette): RoomColor {
+  if (room.type === 'stairs' || room.type === 'elevator') return palette.circulation
   // A shared room (departmentIds) gets the no-department tint of its type.
   if (room.departmentId) {
-    const c = deptColor(deptBySlot.get(room.departmentId))
+    const c = deptColor(deptBySlot.get(room.departmentId), palette)
     if (c) return c
   }
   const key = tintKeyOf(room.type)
-  return key === 'circulation' ? circulation : typeTints[key]
+  return key === 'circulation' ? palette.circulation : palette.typeTints[key]
 }
 
 /** Outline color of a department letter badge (falls back to the muted ink). */
-export function departmentBadgeColor(departmentId: string | null): string {
-  return (departmentId && deptColor(deptBySlot.get(departmentId))?.badge) || tokens.muted
+export function departmentBadgeColor(departmentId: string | null, palette = lightPalette): string {
+  return (departmentId && deptColor(deptBySlot.get(departmentId), palette)?.badge) || palette.tokens.muted
 }

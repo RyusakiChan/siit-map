@@ -7,7 +7,8 @@ import { useT } from '../i18n'
 import { pick } from '../i18n'
 import { back, go } from '../router'
 import { useAppStore } from '../state/store'
-import { circulation, deptColor, tokens, typeTints } from '../theme/colors'
+import { deptColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { typeLabelKey } from '../data/lookup'
 import type { RoomType } from '../data/types'
 import { BackIcon, ChevronIcon, CloseIcon, ExternalIcon } from './Icons'
@@ -30,10 +31,11 @@ export function DepartmentScreen({ id }: { id: string }) {
   const lang = useAppStore((s) => s.lang)
   const selectRoom = useAppStore((s) => s.selectRoom)
   const highlightDept = useAppStore((s) => s.highlightDept)
+  const palette = usePalette()
   const dept = deptById.get(id)
   if (!dept) return null
   const rooms = deptRooms(id).sort((a, b) => a.floor - b.floor || (a.number ?? '').localeCompare(b.number ?? ''))
-  const color = deptColor(dept)?.top ?? tokens.muted
+  const color = deptColor(dept, palette)?.top ?? palette.tokens.muted
   const second = lang === 'th' ? dept.name : dept.nameTh
   return (
     <div className="screen" role="dialog" aria-label={deptName(dept, lang)}>
@@ -145,18 +147,19 @@ export function AboutScreen() {
 }
 
 const tintRows = [
-  ['study', typeTints.study, 'keyTintStudy'],
-  ['office', typeTints.office, 'keyTintOffice'],
-  ['library', typeTints.library, 'keyTintLibrary'],
-  ['facility', typeTints.facility, 'keyTintFacility'],
-  ['circulation', circulation, 'keyTintCirculation'],
-  ['other', typeTints.other, 'keyTintOther'],
+  ['study', 'keyTintStudy'],
+  ['office', 'keyTintOffice'],
+  ['library', 'keyTintLibrary'],
+  ['facility', 'keyTintFacility'],
+  ['circulation', 'keyTintCirculation'],
+  ['other', 'keyTintOther'],
 ] as const
 
 const facilityTypes: RoomType[] = ['restroom', 'stairs', 'elevator', 'foodservice', 'library', 'lobby']
 
 export function KeySheet() {
   const t = useT()
+  const palette = usePalette()
   const lang = useAppStore((s) => s.lang)
   const setKeyOpen = useAppStore((s) => s.setKeyOpen)
   return (
@@ -173,7 +176,7 @@ export function KeySheet() {
         <ul className="list flush">
           {data.departments.map((d) => (
             <li key={d.id} className="key-row">
-              <span className="key-swatch" style={{ background: deptColor(d)?.top }} aria-hidden="true" />
+              <span className="key-swatch" style={{ background: deptColor(d, palette)?.top }} aria-hidden="true" />
               <DeptBadge dept={d} size={24} />
               <span>{pick(lang, d.name, d.nameTh)}</span>
             </li>
@@ -181,12 +184,15 @@ export function KeySheet() {
         </ul>
         <h3 className="section">{t('keyRoomTypes')}</h3>
         <ul className="list flush">
-          {tintRows.map(([key, color, label]) => (
-            <li key={key} className="key-row">
-              <span className="key-swatch" style={{ background: color.top, boxShadow: `inset 0 -3px 0 ${color.side}` }} aria-hidden="true" />
-              <span>{t(label)}</span>
-            </li>
-          ))}
+          {tintRows.map(([key, label]) => {
+            const color = key === 'circulation' ? palette.circulation : palette.typeTints[key]
+            return (
+              <li key={key} className="key-row">
+                <span className="key-swatch" style={{ background: color.top, boxShadow: `inset 0 -3px 0 ${color.side}` }} aria-hidden="true" />
+                <span>{t(label)}</span>
+              </li>
+            )
+          })}
         </ul>
         <h3 className="section">{t('keyFacilities')}</h3>
         <ul className="list flush">

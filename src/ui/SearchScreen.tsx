@@ -8,7 +8,8 @@ import { go, routeHashPath } from '../router'
 import { roomsOfTypes, search } from '../search'
 import { readStore, writeStore } from '../storage'
 import { useAppStore } from '../state/store'
-import { deptColor, roomColor, tokens } from '../theme/colors'
+import { deptColor, roomColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { categories, moreIcon, toFilter } from './categories'
 import { ChevronIcon, ClockIcon, SearchIcon } from './Icons'
 
@@ -57,7 +58,7 @@ function useOpenRoom() {
 }
 
 function RoomRow({ room, query = '', lang, t, onOpen }: { room: Room; query?: string; lang: Lang; t: T; onOpen: (r: Room) => void }) {
-  const color = roomColor(room).top
+  const color = roomColor(room, usePalette()).top
   const sub = [deptNames(room, lang) ?? t(typeLabelKey[room.type]), t('floor', { n: room.floor })].join(' · ')
   return (
     <li>
@@ -79,6 +80,7 @@ function DeptRow({ dept, lang, t }: { dept: Department; lang: Lang; t: T }) {
   const a = Math.min(...floors)
   const b = Math.max(...floors)
   const closeSearch = useAppStore((s) => s.closeSearch)
+  const palette = usePalette()
   return (
     <li>
       <button
@@ -89,7 +91,7 @@ function DeptRow({ dept, lang, t }: { dept: Department; lang: Lang; t: T }) {
           go(`/dept/${dept.id}`)
         }}
       >
-        <span className="row-swatch" style={{ background: deptColor(dept)?.top ?? tokens.muted }} aria-hidden="true" />
+        <span className="row-swatch" style={{ background: deptColor(dept, palette)?.top ?? palette.tokens.muted }} aria-hidden="true" />
         <span className="row-main">
           <span className="row-title">{deptName(dept, lang)}</span>
           <span className="row-sub">

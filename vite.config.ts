@@ -22,7 +22,8 @@ function bootOutline(): Plugin {
       const w = Math.max(...xs) - Math.min(...xs) + 2 * pad
       const h = Math.max(...zs) - Math.min(...zs) + 2 * pad
       const pts = o.map(([px, pz]) => `${px},${pz}`).join(' ')
-      const css = `html{background:linear-gradient(180deg,#f7eff6,#ece5ef) no-repeat}#boot{position:fixed;inset:0;padding:158px 62px 104px 16px;font:14px system-ui,sans-serif;color:#594c5b}#boot svg{display:block;width:100%;height:100%}#boot p{position:absolute;left:0;right:0;bottom:112px;margin:0;text-align:center}`
+      const css = `html{background:linear-gradient(180deg,#f7eff6,#ece5ef) no-repeat}#boot{position:fixed;inset:0;padding:158px 62px 104px 16px;font:14px system-ui,sans-serif;color:#594c5b}#boot svg{display:block;width:100%;height:100%}#boot p{position:absolute;left:0;right:0;bottom:112px;margin:0;text-align:center}` +
+        `@media (prefers-color-scheme:dark){html{background:linear-gradient(180deg,#1b151d,#131015) no-repeat}#boot{color:#b9acbc}#boot polygon{fill:#312834;stroke:#6a5c6e}}`
       const boot = `<div id="boot" aria-hidden="true"><svg viewBox="${x} ${z} ${w} ${h}" preserveAspectRatio="xMidYMid meet"><polygon points="${pts}" fill="#fbf8fb" stroke="#bfb2c2" stroke-width="0.6" stroke-linejoin="round"/></svg><p id="boot-text">Loading the map…</p></div>` +
         `<script>try{var l=localStorage.getItem('siit-map.lang');if(l==='th'||(l!=='en'&&/^th(?:-|$)/i.test(navigator.language||'')))document.getElementById('boot-text').textContent='กำลังโหลดแผนที่…'}catch(e){}</script>`
       return html.replace('</head>', `  <style>${css}</style>
@@ -61,5 +62,6 @@ export default defineConfig(({ command }) => ({
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   server: { port: 5173, strictPort: true },
   // Skip copies of the tests in Claude Code worktrees
-  test: { environment: 'node', exclude: ['**/node_modules/**', '.claude/**'] },
+  // css: src/theme/contrast.test.ts reads the colours in index.css
+  test: { environment: 'node', css: true, exclude: ['**/node_modules/**', '.claude/**'] },
 }))

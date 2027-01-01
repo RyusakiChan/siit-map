@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Point, RoomModel } from '../data/types'
+import { lightPalette } from '../theme/colors'
 import { wallShade } from './connectors'
 
 /** Machines are drawn this much bigger than real life so they read at phone map zoom. */
@@ -9,8 +10,6 @@ export const KIOSK_SCALE = 1.6
 export const KIOSK_HEIGHT: Record<RoomModel, number> = { 'atm-krungsri': 1.9 * KIOSK_SCALE, 'kiosk-taobin': 1.95 * KIOSK_SCALE }
 
 const DIM_AMOUNT = 0.9
-const DIM_TOP = new THREE.Color('#EBE6EC')
-const DIM_SIDE = new THREE.Color('#D6CFD7')
 
 /** A flat quad on the front of a header panel, kept as its own mesh so a logo texture can be added later. */
 export interface LogoFace {
@@ -61,7 +60,7 @@ class Builder {
   col: number[] = []
   dimCol: number[] = []
   edgePos: number[] = []
-  constructor(private fr: Frame) {}
+  constructor(private fr: Frame, private dimTop: THREE.Color, private dimSide: THREE.Color) {}
 
   world(a: number, d: number, y: number): V3 {
     const { o, f, r } = this.fr
@@ -77,7 +76,7 @@ class Builder {
     const len = Math.hypot(...n) || 1
     const nn: V3 = [n[0] / len, n[1] / len, n[2] / len]
     const s = shadeOf(nn)
-    const target = nn[1] > 0.5 ? DIM_TOP : DIM_SIDE
+    const target = nn[1] > 0.5 ? this.dimTop : this.dimSide
     for (const q of p) {
       this.pos.push(...q)
       this.col.push(c.r * s, c.g * s, c.b * s)
@@ -190,8 +189,8 @@ export function frontDirection(polygon: Point[], door: Point | undefined): Point
   return AXES.reduce((best, a) => (a[0] * v[0] + a[1] * v[1] > best[0] * v[0] + best[1] * v[1] ? a : best))
 }
 
-/** Builds one machine standing against the wall opposite the door, front towards the door. */
-export function buildKiosk(model: RoomModel, polygon: Point[], door: Point | undefined): KioskModel {
+/** Builds one machine standing against the wall opposite the door, front towards the door. It keeps its real colours in dark mode; only the dimmed look follows `tokens`. */
+export function buildKiosk(model: RoomModel, polygon: Point[], door: Point | undefined, tokens = lightPalette.tokens): KioskModel {
   const design = designs[model]
   const f = frontDirection(polygon, door)
   const r: Point = [f[1], -f[0]] // the customer faces -f, so their right is (f.z, -f.x)
@@ -201,7 +200,7 @@ export function buildKiosk(model: RoomModel, polygon: Point[], door: Point | und
   const rMid = (Math.min(...rs) + Math.max(...rs)) / 2
   const back = fMin + 0.02
   const frame: Frame = { o: [f[0] * back + r[0] * rMid, f[1] * back + r[1] * rMid], f, r }
-  const b = new Builder(frame)
+  const b = new Builder(frame, new THREE.Color(tokens.dimmedTop), new THREE.Color(tokens.dimmedSide))
   const { logo } = design.build(b)
 
   const geometry = new THREE.BufferGeometry()

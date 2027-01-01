@@ -3,7 +3,8 @@ import { buildingData as data } from '../data'
 import { roomById } from '../data/lookup'
 import type { Point } from '../data/types'
 import { useT } from '../i18n'
-import { roomColor, tokens } from '../theme/colors'
+import { roomColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { useAppStore } from '../state/store'
 
 const outline = data.building.outline
@@ -27,6 +28,8 @@ function floorShown(view: number | 'all'): number | null {
  */
 export function MapPlaceholder({ done }: { done: boolean }) {
   const t = useT()
+  const palette = usePalette()
+  const { tokens } = palette
   const view = useAppStore((s) => s.view)
   const [gone, setGone] = useState(false)
   useEffect(() => {
@@ -47,7 +50,7 @@ export function MapPlaceholder({ done }: { done: boolean }) {
         <g strokeLinejoin="round" strokeWidth="0.35">
           <polygon points={pts(outline)} fill={tokens.slabTopViewed} stroke={tokens.slabRim} strokeWidth="0.6" />
           {rooms.map((r) => (
-            <polygon key={r.id} points={pts(r.polygon)} fill={roomColor(r).top} stroke={tokens.slabRim} />
+            <polygon key={r.id} points={pts(r.polygon)} fill={roomColor(r, palette).top} stroke={tokens.slabRim} />
           ))}
           {holes.map((h, i) => (
             <polygon key={i} points={pts(h)} fill={tokens.voidFloor} stroke={tokens.slabRim} strokeWidth="0.6" />

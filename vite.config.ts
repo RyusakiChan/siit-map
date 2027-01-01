@@ -24,7 +24,7 @@ function bootOutline(): Plugin {
       const pts = o.map(([px, pz]) => `${px},${pz}`).join(' ')
       const css = `html{background:linear-gradient(180deg,#f7eff6,#ece5ef) no-repeat}#boot{position:fixed;inset:0;padding:158px 62px 104px 16px;font:14px system-ui,sans-serif;color:#594c5b}#boot svg{display:block;width:100%;height:100%}#boot p{position:absolute;left:0;right:0;bottom:112px;margin:0;text-align:center}`
       const boot = `<div id="boot" aria-hidden="true"><svg viewBox="${x} ${z} ${w} ${h}" preserveAspectRatio="xMidYMid meet"><polygon points="${pts}" fill="#fbf8fb" stroke="#bfb2c2" stroke-width="0.6" stroke-linejoin="round"/></svg><p id="boot-text">Loading the map…</p></div>` +
-        `<script>try{if(localStorage.getItem('siit-map.lang')==='th')document.getElementById('boot-text').textContent='กำลังโหลดแผนที่…'}catch(e){}</script>`
+        `<script>try{var l=localStorage.getItem('siit-map.lang');if(l==='th'||(l!=='en'&&/^th(?:-|$)/i.test(navigator.language||'')))document.getElementById('boot-text').textContent='กำลังโหลดแผนที่…'}catch(e){}</script>`
       return html.replace('</head>', `  <style>${css}</style>
   </head>`).replace('<div id="root"></div>', `${boot}
     <div id="root"></div>`)

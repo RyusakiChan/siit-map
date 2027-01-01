@@ -8,8 +8,8 @@ Anyone can help. Many rooms still have no opening hours, photo or Thai name, and
 
 ## Pick a job
 
-1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). Jobs marked `good first issue` are a good start. `visit` means you need to be in the building, `code` means the job needs programming, and `room info` can be done from home without code.
-2. Write "I'll take this" under the job, so two people don't do the same one.
+1. Open the [job list](https://github.com/RyusakiChan/siit-map/issues). `visit` means you need to be in the building, `code` means the job needs programming, and `room info` can be done from home without code. Jobs marked `good first issue` need no code and are a good start.
+2. Write "I'll take this" under the job, so two people don't do the same one. The jobs are big. You can send one in parts, or share it with somebody: write which part you take.
 3. Seen something that isn't on the list? Fix it, or report it with **New issue**.
 
 ## Change room information in your browser
@@ -48,7 +48,8 @@ We read every change, and may ask a question before we add it. Once it is added,
 - **No private phone numbers or personal email addresses.** Office contacts that SIIT publishes are fine.
 - **Use your own words.** Don't copy text from the SIIT website.
 - **Never change or reuse a QR id.** Those codes are printed on signs.
-- **One job in one pull request.** That makes it quick to check.
+- **One topic in one pull request.** A big job can come in several parts. That makes each one quick to check.
+- **AI may help you, but you check it.** If you use AI, read and check every change yourself, one by one, before you send it, and write in the pull request what you checked. We don't answer pull requests that are 100% automated.
 
 ## Change the code
 
@@ -78,8 +79,8 @@ SIIT Map เป็นแผนที่ตึกหลัก SIIT ที่ร�
 
 ## เลือกงาน
 
-1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) งานที่ติดป้าย `good first issue` เหมาะสำหรับเริ่มต้น ป้าย `visit` คือต้องไปดูที่ตึก ป้าย `code` คือต้องเขียนโค้ด ส่วนป้าย `room info` ทำจากที่บ้านได้โดยไม่ต้องเขียนโค้ด
-2. พิมพ์ใต้งานนั้นว่า "ขอทำงานนี้" จะได้ไม่ทำซ้ำกับคนอื่น
+1. เปิด[รายการงาน](https://github.com/RyusakiChan/siit-map/issues) ป้าย `visit` คือต้องไปดูที่ตึก ป้าย `code` คืองานที่ต้องเขียนโค้ด ส่วนป้าย `room info` ทำจากที่บ้านได้โดยไม่ต้องเขียนโค้ด งานที่ติดป้าย `good first issue` ไม่ต้องเขียนโค้ดและเหมาะไว้เริ่มทำเป็นงานแรก
+2. พิมพ์ใต้งานนั้นว่า "ขอทำงานนี้" จะได้ไม่ทำซ้ำกับคนอื่น งานแต่ละชิ้นค่อนข้างใหญ่ แบ่งส่งทีละส่วนหรือแบ่งทำกับคนอื่นได้ แค่พิมพ์บอกไว้ว่าจะทำส่วนไหน
 3. เจออะไรที่ยังไม่มีในรายการ แก้เองได้เลย หรือกด **New issue** เพื่อแจ้งเรา
 
 ## แก้ข้อมูลห้องในเบราว์เซอร์
@@ -110,7 +111,8 @@ SIIT Map เป็นแผนที่ตึกหลัก SIIT ที่ร�
 - **ไม่ใส่เบอร์หรืออีเมลส่วนตัว** ใส่ได้เฉพาะช่องทางติดต่อของสำนักงานที่ SIIT เผยแพร่อยู่แล้ว
 - **เขียนด้วยคำของตัวเอง** อย่าคัดลอกข้อความจากเว็บ SIIT
 - **ห้ามแก้หรือใช้ id ของ QR ซ้ำ** เพราะรหัสพวกนั้นพิมพ์ติดป้ายไปแล้ว
-- **หนึ่ง pull request ต่อหนึ่งงาน** จะได้ตรวจได้เร็ว
+- **หนึ่ง pull request ต่อหนึ่งเรื่อง** งานใหญ่แบ่งส่งเป็นหลายส่วนได้ จะได้ตรวจแต่ละอันได้ไวขึ้น
+- **ใช้ AI ช่วยได้ แต่ต้องตรวจเอง** ถ้าใช้ AI ให้อ่านทวนและตรวจทุกจุดที่แก้ด้วยตัวเองทีละจุดก่อนส่ง แล้วเขียนบอกใน pull request ว่าตรวจอะไรไปบ้าง เราไม่ตอบ pull request ที่ทำแบบอัตโนมัติ 100%
 
 ## สัญญาอนุญาต
 

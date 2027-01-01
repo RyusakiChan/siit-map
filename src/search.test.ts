@@ -9,6 +9,23 @@ describe('search', () => {
     }
   })
 
+  it('matches all words in any order when the phrase is missing', () => {
+    const rooms = search('  LAB   computer ', data).rooms
+    expect(rooms.map((r) => r.number)).toContain('1-301')
+    expect(rooms.some((r) => r.number === '1-302')).toBe(false)
+    expect(search('lab zzzz', data).rooms).toEqual([])
+  })
+
+  it('matches a room number and a word across fields', () => {
+    expect(search('1-303 computer', data).rooms.map((r) => r.number)).toEqual(['1-303'])
+  })
+
+  it('keeps phrase matches ahead of the word fallback', () => {
+    const extra = { ...data.rooms[0]!, id: 'extra', name: 'Lab Computer' }
+    const result = search('computer lab', { ...data, rooms: [...data.rooms, extra] })
+    expect(result.rooms).toEqual(search('computer lab', data).rooms)
+  })
+
   it('is case-insensitive and ranks exact numbers first', () => {
     const rooms = search('1-502', data).rooms
     expect(rooms[0]?.number).toBe('1-502')

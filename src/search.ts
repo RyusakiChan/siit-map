@@ -21,7 +21,9 @@ const typeWords: Record<RoomType, string[]> = {
   other: [],
 }
 
-function score(query: string, fields: { text: string | undefined; weight: number }[]): number {
+type Field = { text: string | undefined; weight: number }
+
+function score(query: string, fields: Field[]): number {
   let best = 0
   for (const { text, weight } of fields) {
     if (!text) continue
@@ -42,12 +44,30 @@ export interface SearchResults {
 export function search(query: string, data: BuildingData): SearchResults {
   const q = norm(query)
   if (!q) return { rooms: [], departments: [] }
+  const phrase = searchTerms([q], data)
+  if (phrase.rooms.length || phrase.departments.length) return phrase
+
+  const words = query.split(/\s+/).map(norm).filter(Boolean)
+  return words.length > 1 ? searchTerms(words, data) : phrase
+}
+
+function searchTerms(terms: string[], data: BuildingData): SearchResults {
+  // Each term can match a different field of the same room or department.
+  const rank = (fields: Field[]) => {
+    let total = 0
+    for (const term of terms) {
+      const points = score(term, fields)
+      if (!points) return 0
+      total += points
+    }
+    return total
+  }
   const deptById = new Map(data.departments.map((d) => [d.id, d]))
 
   const rooms = data.rooms
     .map((room) => {
       const depts = roomDeptIds(room).flatMap((id) => deptById.get(id) ?? [])
-      const s = score(q, [
+      const s = rank([
         { text: room.number ?? undefined, weight: 100 },
         { text: room.name, weight: 95 },
         { text: room.nameTh, weight: 95 },
@@ -69,7 +89,7 @@ export function search(query: string, data: BuildingData): SearchResults {
   const departments = data.departments
     .map((d) => ({
       d,
-      s: score(q, [
+      s: rank([
         { text: d.name, weight: 100 },
         { text: d.nameTh, weight: 100 },
         ...(d.aliases ?? []).map((text) => ({ text, weight: 90 })),

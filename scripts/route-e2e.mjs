@@ -47,14 +47,8 @@ try {
       await page.getByTestId('route-header').waitFor()
       await page.waitForTimeout(1500)
       check((await page.getByTestId('route-header').innerText()).startsWith('Floor 2 · about'), `${size.name}: same-floor header`)
-      check((await stepText(page)).startsWith('Leave Document Room'), `${size.name}: first step leaves the start room`)
-      await shot('01-same-floor-start')
-      let guard = 0
-      while (!(await page.getByRole('button', { name: 'Done' }).count()) && guard++ < 10) {
-        await page.getByRole('button', { name: 'Next', exact: true }).tap()
-        await page.waitForTimeout(500)
-      }
-      check(/Meeting Room is the \d+(st|nd|rd|th) door on your (left|right)/.test(await stepText(page)), `${size.name}: last step names the door`)
+      check(/^Follow the line to Meeting Room, about [1-9]\d* m$/.test(await stepText(page)), `${size.name}: one step names the destination and distance`)
+      check(await page.getByRole('button', { name: 'Done', exact: true }).isVisible(), `${size.name}: same-floor route finishes in one step`)
       check((await floorText(page)).includes('Floor 2'), `${size.name}: stays on floor 2`)
       await shot('02-same-floor-end')
       await page.getByRole('button', { name: 'Done' }).tap()
@@ -73,22 +67,20 @@ try {
       await page.getByTestId('route-header').waitFor()
       await page.waitForTimeout(1500)
       check((await page.getByTestId('route-header').innerText()).startsWith('Floor 2 → Floor 5'), `${size.name}: cross-floor header`)
-      check((await stepText(page)) === 'Take the lift to floor 5', `${size.name}: first step is the lift ride`)
+      check((await stepText(page)) === 'Go to Floor 5 by lift or stairs', `${size.name}: first step gives floor and transport options`)
       check((await floorText(page)).includes('Floor 2'), `${size.name}: leg 1 shows floor 2`)
       await shot('04-cross-floor-leg1')
       await page.getByRole('button', { name: 'Next', exact: true }).tap()
       await page.waitForTimeout(900)
       check((await floorText(page)).includes('Floor 5'), `${size.name}: Next switches to floor 5`)
-      check((await stepText(page)).startsWith('Leave Sample Lift F5'), `${size.name}: leg 2 starts in the lift`)
+      check((await stepText(page)) === 'On Floor 5, find Auditorium', `${size.name}: leg 2 names the destination`)
       await shot('05-cross-floor-leg2')
       await page.getByRole('button', { name: 'Back', exact: true }).tap()
       await page.waitForTimeout(900)
       check((await floorText(page)).includes('Floor 2'), `${size.name}: Back returns to floor 2`)
       await page.getByRole('button', { name: 'Next', exact: true }).tap()
-      await page.getByRole('button', { name: 'Next', exact: true }).tap()
-      await page.getByRole('button', { name: 'Next', exact: true }).tap()
-      await page.waitForTimeout(600)
-      check((await stepText(page)).includes('Sample Lab 5-02'), `${size.name}: final step reaches the lab`)
+      await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+      check((await stepText(page)) === 'On Floor 5, find Auditorium', `${size.name}: Next restores the final instruction`)
       await shot('06-cross-floor-end')
       await ctx.close()
     }
@@ -112,7 +104,7 @@ try {
         return seen
       }
       const withStairs = await steps()
-      check(withStairs.some((s) => s.includes('stairs')), `${size.name}: default route uses the stairs`)
+      check(withStairs.some((s) => s.includes('stairs')), `${size.name}: default instruction offers stairs`)
       await shot('07-stairs-route')
       await page.goto(`${base}#/route/f1-lobby/f5-1-507`) // same hash: reload the page to start at step 1
       await page.reload()
@@ -148,7 +140,7 @@ try {
       const fresh = await newPage()
       await fresh.page.goto(`${base}#/room/f5-1-502`)
       await fresh.page.getByRole('button', { name: 'Directions' }).tap()
-      await fresh.page.getByRole('dialog', { name: 'Directions to Sample Lab 5-02' }).waitFor()
+      await fresh.page.getByRole('dialog', { name: 'Directions to Auditorium' }).waitFor()
       await fresh.page.screenshot({ path: join(out, `${tag('11-from-picker')}.png`) })
       await fresh.page.getByRole('button', { name: 'Main entrance' }).tap()
       await fresh.page.getByTestId('route-header').waitFor()
@@ -167,7 +159,7 @@ try {
       await page.getByTestId('route-step').tap()
       await page.locator('.route-list').waitFor()
       const items = await page.locator('.route-list li').count()
-      check(items >= 5 && (await page.locator('.route-list li[aria-current="step"]').count()) === 1, `${size.name}: step list shows all steps with the current one marked`)
+      check(items === 2 && (await page.locator('.route-list li[aria-current="step"]').count()) === 1, `${size.name}: step list shows all steps with the current one marked`)
       const btn = await page.getByRole('button', { name: 'Next', exact: true }).boundingBox()
       check(btn.height >= 44, `${size.name}: Next is at least 44 px tall`)
       await shot('14-step-list')
@@ -179,7 +171,7 @@ try {
       check((await page.locator('.route-list').count()) === 0, `${size.name}: tapping the step line closes the list`)
       await page.getByRole('button', { name: 'Floor 1', exact: true }).tap()
       await page.waitForTimeout(800)
-      check((await stepText(page)).startsWith('Leave Sample Lobby'), `${size.name}: floor picker jumps to that floor's first step`)
+      check((await stepText(page)) === 'Go to Floor 5 by lift or stairs', `${size.name}: floor picker jumps to that floor's first step`)
       await page.evaluate(() => window.__store.getState().selectRoom('f5-1-502', { focus: true }))
       await page.waitForTimeout(500)
       check((await page.getByTestId('route-header').count()) === 1 && (await page.locator('.sheet').count()) === 0, `${size.name}: a room tap keeps the route and opens no card`)
@@ -188,7 +180,7 @@ try {
       await shot('15-all-floors-route')
       await page.getByRole('button', { name: 'Close directions' }).tap()
       await page.waitForTimeout(800)
-      check((await page.locator('.sheet.peek').innerText()).includes('5-07'), `${size.name}: Close returns to the destination's peek card`)
+      check((await page.locator('.sheet.peek').innerText()).includes('1-507'), `${size.name}: Close returns to the destination's peek card`)
       await page.getByRole('button', { name: 'Floor 2', exact: true }).tap()
       await page.evaluate(() => window.__store.getState().selectRoom('f5-1-502', { focus: true, cross: true }))
       await page.waitForTimeout(1200)
@@ -206,7 +198,7 @@ try {
           contentType: 'application/json',
           headers: { 'access-control-allow-origin': '*' },
           body: JSON.stringify({
-            reply: 'Sample Lab 5-02 is on floor 5. This is mock mode with sample data.',
+            reply: 'Auditorium is on floor 5. This is mock mode with sample data.',
             actions: [{ type: 'show_room', roomId: 'f5-1-502' }, { type: 'show_route', fromId: null, toId: 'f5-1-502' }],
           }),
         }),

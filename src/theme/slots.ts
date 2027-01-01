@@ -1,7 +1,7 @@
 export interface RoomColor {
   top: string
   side: string
-  /** Outline and text-adjacent colour on white (letter badges); at least 3:1 on #FFFFFF. */
+  /** Outline and text-adjacent colour on the card surface (letter badges); at least 3:1 on it. */
   badge: string
 }
 
@@ -20,6 +20,18 @@ export const slotColors: RoomColor[] = [
   { top: '#9ADB8F', side: '#6F9E67', badge: '#6F9E67' }, // 5 green
   { top: '#E69BEE', side: '#BA7EC1', badge: '#BA7EC1' }, // 6 orchid
   { top: '#F6CF68', side: '#AA8F48', badge: '#AA8F48' }, // 7 amber
+]
+
+/** The same 8 slots for dark mode: each top and side darker, the badge outline the light mode's bright top. */
+export const slotColorsDark: RoomColor[] = [
+  { top: '#4F8DB3', side: '#2E5F7C', badge: '#7CC8F8' }, // 0 sky
+  { top: '#8270B9', side: '#584982', badge: '#B9A3FF' }, // 1 violet
+  { top: '#339C8D', side: '#116B5F', badge: '#5FDCC8' }, // 2 teal
+  { top: '#8CA259', side: '#5D6E35', badge: '#C9E58B' }, // 3 lime
+  { top: '#B86B58', side: '#804537', badge: '#FF9E86' }, // 4 coral
+  { top: '#679B5E', side: '#416A3B', badge: '#9ADB8F' }, // 5 green
+  { top: '#A569AB', side: '#724377', badge: '#E69BEE' }, // 6 orchid
+  { top: '#B0913B', side: '#79611C', badge: '#F6CF68' }, // 7 amber
 ]
 
 /** Names for the editor's swatches. */

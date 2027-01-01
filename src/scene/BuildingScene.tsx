@@ -8,7 +8,8 @@ import { roomDeptIds } from '../data/departments'
 import { polygonArea, polygonCentroid } from '../data/geometry'
 import type { Point, Room } from '../data/types'
 import { posterSpot } from '../nav/orient'
-import { departmentBadgeColor, roomColor, tokens } from '../theme/colors'
+import { departmentBadgeColor, PRINT_INK, roomColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { liftDoorGeometry, shadeExtrusion, stairsGeometry, STAIR_HEIGHT_RATIO } from './connectors'
 import { useT } from '../i18n'
 import { useAppStore, type FloorView } from '../state/store'
@@ -70,18 +71,15 @@ function makeMaterials(double = false): [THREE.MeshBasicMaterial, THREE.MeshBasi
   ]
 }
 
-const TREAD = new THREE.Color('#CFC7D0')
-const LIFT_DOOR = new THREE.Color('#CFC7D0')
-const LIFT_DOOR_DIM = new THREE.Color('#DDD6DE')
-const NOSING_MATERIAL = new THREE.LineBasicMaterial({ color: tokens.ink, transparent: true, opacity: 0.2, depthWrite: false })
-const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: tokens.ink, transparent: true, opacity: 0.14, depthWrite: false })
+// Dark lines in both modes: they read as a groove on a light room and on a dark one.
+const NOSING_MATERIAL = new THREE.LineBasicMaterial({ color: PRINT_INK, transparent: true, opacity: 0.2, depthWrite: false })
+const EDGE_MATERIAL = new THREE.LineBasicMaterial({ color: PRINT_INK, transparent: true, opacity: 0.14, depthWrite: false })
 
 const ringPoints = (poly: Point[], y: number) => [...poly, poly[0]!].map(([x, z]) => new THREE.Vector3(x, y, z))
 
 // Invisible but still hit by taps: writes neither colour nor depth.
 const HIT_MATERIAL = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })
 const HIT_HEIGHT = 2
-const LOGO_DIM = new THREE.Color(tokens.dimmedSide)
 
 function setAlpha(mats: THREE.Material[], alpha: number) {
   for (const m of mats) {
@@ -132,7 +130,6 @@ interface FloorVals {
 const lerp = THREE.MathUtils.lerp
 
 const LOGO_PLANE = new THREE.PlaneGeometry(1, 1)
-const LOGO_DIM_TINT = new THREE.Color('#E3DEE4')
 const WHITE = new THREE.Color('#ffffff')
 const ROOF_LOGO_WIDTH = 5.5 // m, a roof decal is bigger than a real sign so it reads at map scale
 
@@ -160,13 +157,15 @@ function logoSpec(room: Room, kiosk: KioskModel | null): LogoSpec {
   return { src, position: [cx, ROOM_HEIGHT + 0.03, cz], rotation: [-Math.PI / 2, 0, 0], box: [ROOF_LOGO_WIDTH, ROOF_LOGO_WIDTH] }
 }
 
-function dimLogo(m: THREE.MeshBasicMaterial, dim: number) {
-  m.color.lerpColors(WHITE, LOGO_DIM_TINT, dim)
+function dimLogo(m: THREE.MeshBasicMaterial, tint: THREE.Color, dim: number) {
+  m.color.lerpColors(WHITE, tint, dim)
   m.opacity = 1 - 0.45 * dim
 }
 
 /** Unlit textured plane. The texture loads when the layer mounts and is disposed with it. */
 function LogoDecal({ roomId, spec, live }: { roomId: string; spec: LogoSpec; live: { current: Map<string, RoomLive> } }) {
+  const { tokens } = usePalette()
+  const dimTint = useMemo(() => new THREE.Color(tokens.logoDim), [tokens])
   const invalidate = useThree((s) => s.invalidate)
   const [tex, setTex] = useState<THREE.Texture | null>(null)
   useEffect(() => {
@@ -202,7 +201,7 @@ function LogoDecal({ roomId, spec, live }: { roomId: string; spec: LogoSpec; liv
   useFrame(() => {
     if (!material) return
     const dim = live.current.get(roomId)?.cur.dim ?? 0
-    dimLogo(material, dim)
+    dimLogo(material, dimTint, dim)
   })
   if (!material) return null
   return <mesh geometry={LOGO_PLANE} material={material} position={spec.position} rotation={spec.rotation} scale={[size[0], size[1], 1]} renderOrder={3} />
@@ -221,6 +220,8 @@ function kioskParts(model: KioskModel, polygon: Point[]): NonNullable<RoomItem['
 }
 
 function FloorLayer({ level }: { level: number }) {
+  const palette = usePalette()
+  const { tokens } = palette
   const elevation = elevationOf(level)
   const root = useRef<THREE.Group>(null)
   const allSlab = level === 1 ? 0.95 : 0.55
@@ -237,11 +238,11 @@ function FloorLayer({ level }: { level: number }) {
       data.rooms
         .filter((r) => r.floor === level)
         .map((room): RoomItem => {
-          const c = roomColor(room)
+          const c = roomColor(room, palette)
           const doorAt = room.door ? doorPos.get(room.door) : undefined
           const stairs = room.type === 'stairs' ? stairsGeometry(room.polygon, doorAt, ROOM_HEIGHT * STAIR_HEIGHT_RATIO) : null
           const [top, side] = makeMaterials(!!stairs)
-          const kiosk = room.model ? buildKiosk(room.model, room.polygon, doorAt) : null
+          const kiosk = room.model ? buildKiosk(room.model, room.polygon, doorAt, palette.tokens) : null
           const liftDoor = room.type === 'elevator' ? liftDoorGeometry(room.polygon, doorAt) : null
           return {
             room,
@@ -253,31 +254,32 @@ function FloorLayer({ level }: { level: number }) {
             rotated: !stairs && !kiosk,
             top,
             side,
-            colors: { top: new THREE.Color(stairs ? TREAD : c.top), side: new THREE.Color(c.side) },
+            colors: { top: new THREE.Color(stairs ? palette.tokens.tread : c.top), side: new THREE.Color(c.side) },
             edge: stairs || kiosk ? null : new THREE.BufferGeometry().setFromPoints(ringPoints(room.polygon, ROOM_HEIGHT + 0.02)),
-            door: liftDoor ? { geometry: liftDoor, material: new THREE.MeshBasicMaterial({ color: LIFT_DOOR, toneMapped: false, side: THREE.DoubleSide }) } : null,
+            door: liftDoor ? { geometry: liftDoor, material: new THREE.MeshBasicMaterial({ color: palette.tokens.liftDoor, toneMapped: false, side: THREE.DoubleSide }) } : null,
           }
         }),
-    [level],
+    [level, palette],
   )
   const live = useRef(new Map<string, RoomLive>())
   const scratch = useMemo(() => new THREE.Color(), [])
-  const slabTop = useMemo(() => ({ a: new THREE.Color(tokens.slabTop), b: new THREE.Color(tokens.slabTopViewed) }), [])
-  const dimmed = useMemo(() => ({ top: new THREE.Color(tokens.dimmedTop), side: new THREE.Color(tokens.dimmedSide) }), [])
-  const slabSide = useMemo(() => new THREE.Color(tokens.slabSide), [])
+  const slabTop = useMemo(() => ({ a: new THREE.Color(tokens.slabTop), b: new THREE.Color(tokens.slabTopViewed) }), [tokens])
+  const dimmed = useMemo(() => ({ top: new THREE.Color(tokens.dimmedTop), side: new THREE.Color(tokens.dimmedSide) }), [tokens])
+  const liftDoor = useMemo(() => ({ on: new THREE.Color(tokens.liftDoor), dim: new THREE.Color(tokens.liftDoorDim) }), [tokens])
+  const slabSide = useMemo(() => new THREE.Color(tokens.slabSide), [tokens])
   // A thin darker rim on the slab's top edge (and round an atrium), and the floor below showing through an atrium.
   const rim = useMemo(() => {
     const rings = [outline, ...voidsOf(level)]
     const pts = rings.flatMap((r) => r.map((p, i) => [p, r[(i + 1) % r.length]!] as const).flat()).map(([x, z]) => new THREE.Vector3(x, 0, z))
     return { geometry: new THREE.BufferGeometry().setFromPoints(pts), material: new THREE.LineBasicMaterial({ color: tokens.slabRim, transparent: true, depthWrite: false }) }
-  }, [level])
+  }, [level, tokens])
   const below = useMemo(() => {
     const lower = data.floors.filter((f) => f.level < level).at(-1)
     const holes = voidsOf(level)
     if (!lower || holes.length === 0) return null
     const geometry = new THREE.ShapeGeometry(holes.map((h) => toShape(h)))
     return { geometry, material: new THREE.MeshBasicMaterial({ color: tokens.voidFloor, toneMapped: false }), y: elevationOf(lower.level) - 0.05 }
-  }, [level])
+  }, [level, tokens])
 
   useEffect(
     () => () => {
@@ -371,13 +373,13 @@ function FloorLayer({ level }: { level: number }) {
         if (Math.abs(l.drawnDim - l.cur.dim) > 0.002) {
           l.drawnDim = l.cur.dim
           setKioskDim(it.kiosk.model, l.cur.dim)
-          it.kiosk.logoMaterial.color.lerpColors(it.kiosk.model.logo.color, LOGO_DIM, l.cur.dim * 0.9)
+          it.kiosk.logoMaterial.color.lerpColors(it.kiosk.model.logo.color, dimmed.side, l.cur.dim * 0.9)
         }
       } else {
         it.top.color.lerpColors(it.colors.top, dimmed.top, l.cur.dim)
         it.side.color.lerpColors(it.colors.side, dimmed.side, l.cur.dim)
       }
-      it.door?.material.color.lerpColors(LIFT_DOOR, LIFT_DOOR_DIM, l.cur.dim)
+      it.door?.material.color.lerpColors(liftDoor.on, liftDoor.dim, l.cur.dim)
       const sy = c.g * (1 + RISE * l.cur.raise)
       if (l.group) {
         l.group.visible = c.g > 0.002
@@ -423,6 +425,7 @@ function FloorLayer({ level }: { level: number }) {
 
 /** Thin slab kept under the viewed floor when the other floors are hidden. */
 function BaseSlab() {
+  const { tokens } = usePalette()
   const ref = useRef<THREE.Mesh>(null)
   // The thin base under the viewed floor has the same holes, so an atrium stays open all the way down.
   const view = useAppStore((s) => s.view)
@@ -457,6 +460,8 @@ function BaseSlab() {
 
 /** One ink outline and number tag, riding the top of its room. */
 function Outline({ room, role }: { room: Room; role: 'in' | 'out' }) {
+  const palette = usePalette()
+  const { tokens } = palette
   const group = useRef<THREE.Group>(null)
   const matRef = useRef<{ opacity: number } | null>(null)
   const tagRef = useRef<HTMLDivElement>(null)
@@ -518,7 +523,7 @@ function Outline({ room, role }: { room: Room; role: 'in' | 'out' }) {
         >
           <div className="room-tag" ref={tagRef}>
             {room.number ?? room.name}
-            {room.departmentIds && deptsOf(room).map((d) => <span key={d.id} className="tag-badge" style={{ borderColor: departmentBadgeColor(d.id) }}>{d.letter}</span>)}
+            {room.departmentIds && deptsOf(room).map((d) => <span key={d.id} className="tag-badge" style={{ borderColor: departmentBadgeColor(d.id, palette) }}>{d.letter}</span>)}
           </div>
         </Html>
       )}
@@ -546,6 +551,7 @@ const CONE_LENGTH = 6 // metres
 
 /** The "you are here" pin: ink dot with a white ring, a 60° x 6 m facing cone and a soft pulsing halo (the only looping motion). */
 function HerePin() {
+  const { tokens } = usePalette()
   const here = useAppStore((s) => s.here)
   const showCone = useAppStore((s) => s.hereOpen) // closing the banner leaves just the small pin
   const halo = useRef<THREE.Mesh>(null)
@@ -619,7 +625,7 @@ function HerePin() {
         <meshBasicMaterial color="#ffffff" toneMapped={false} depthTest={false} />
       </mesh>
       <mesh geometry={geo.dot} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, 0]} renderOrder={8}>
-        <meshBasicMaterial color={tokens.ink} toneMapped={false} depthTest={false} />
+        <meshBasicMaterial color={PRINT_INK} toneMapped={false} depthTest={false} />
       </mesh>
     </group>
   )
@@ -651,7 +657,7 @@ function glyphTexture(): THREE.CanvasTexture {
   if (ctx) {
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = tokens.ink
+    ctx.fillStyle = PRINT_INK
     GLYPH.forEach((row, y) => [...row].forEach((c, x) => c === '1' && ctx.fillRect(x * cell, y * cell, cell, cell)))
   }
   const tex = new THREE.CanvasTexture(canvas)
@@ -678,6 +684,7 @@ function arrowGeometry(): THREE.BufferGeometry {
  * a pink arrow along the first walking direction. Both ride the pin's floor; nothing loops.
  */
 function HerePoster() {
+  const { tokens } = usePalette()
   const here = useAppStore((s) => s.here)
   const arrowBearing = useAppStore((s) => {
     const st = s.route?.plan.steps[s.route.step]
@@ -717,7 +724,7 @@ function HerePoster() {
     <group ref={group} position={[here.x, elevationOf(here.floor) + landingLift(here), here.z]}>
       <group position={[spot.x - here.x, POSTER_BOTTOM + POSTER_H / 2, spot.z - here.z]} rotation={[0, -THREE.MathUtils.degToRad(here.facingDeg), 0]}>
         <mesh geometry={assets.outer}>
-          <meshBasicMaterial color={tokens.ink} toneMapped={false} side={THREE.DoubleSide} {...layer(1)} />
+          <meshBasicMaterial color={PRINT_INK} toneMapped={false} side={THREE.DoubleSide} {...layer(1)} />
         </mesh>
         <mesh geometry={assets.frame} position={[0, 0, 0.004]}>
           <meshBasicMaterial color={tokens.youAreHere} toneMapped={false} side={THREE.DoubleSide} {...layer(2)} />
@@ -742,7 +749,6 @@ function HerePoster() {
 }
 
 const RIBBON_HALF = 0.3 // the ribbon is 0.6 m wide
-const RIBBON_COLOR = new THREE.Color(tokens.youAreHere).lerp(new THREE.Color(tokens.slabTopViewed), 0.15) // 85% pink over the floor
 
 /** Flat triangle strip along a polyline; every segment is a quad, joined by overlapping end caps. */
 function ribbonGeometry(points: Point[]): THREE.BufferGeometry | null {
@@ -772,6 +778,8 @@ function ribbonGeometry(points: Point[]): THREE.BufferGeometry | null {
 
 /** The route: a pink ribbon per floor (shown with that floor), the start pin, the end flag and the lift or stairs outlined. */
 function RouteLayer() {
+  const { tokens } = usePalette()
+  const ribbonColor = useMemo(() => new THREE.Color(tokens.youAreHere).lerp(new THREE.Color(tokens.slabTopViewed), 0.15), [tokens]) // 85% pink over the floor
   const route = useAppStore((s) => s.route)
   const routeTap = useAppStore((s) => s.routeTap)
   const legs = route?.plan.legs
@@ -848,7 +856,7 @@ function RouteLayer() {
           <group key={i} ref={(g) => { refs.current[i] = g }} visible={false}>
             {geo && (
               <mesh geometry={geo} renderOrder={4}>
-                <meshBasicMaterial ref={(m) => { mats.current[i] = m }} color={RIBBON_COLOR} transparent depthTest={false} side={THREE.DoubleSide} toneMapped={false} />
+                <meshBasicMaterial ref={(m) => { mats.current[i] = m }} color={ribbonColor} transparent depthTest={false} side={THREE.DoubleSide} toneMapped={false} />
               </mesh>
             )}
           </group>
@@ -894,6 +902,7 @@ function RouteLayer() {
 
 /** Badges for one floor; they fade with that floor's rooms and ride its slide. */
 function FloorLabels({ floor }: { floor: number }) {
+  const palette = usePalette()
   const zoomedIn = useAppStore((s) => s.zoomedIn)
   const selectedId = useAppStore((s) => s.selectedRoomId)
   const group = useRef<THREE.Group>(null)
@@ -909,9 +918,9 @@ function FloorLabels({ floor }: { floor: number }) {
           // Big rooms, and the lifts and stairs (their glyph badge shows at the default zoom), are always labelled.
           big: polygonArea(room.polygon) >= BIG_ROOM_AREA || room.type === 'stairs' || room.type === 'elevator',
           at: polygonCentroid(room.polygon),
-          letters: roomDeptIds(room).flatMap((id) => data.departments.find((d) => d.id === id) ?? []).map((d) => ({ letter: d.letter, color: departmentBadgeColor(d.id) })),
+          letters: roomDeptIds(room).flatMap((id) => data.departments.find((d) => d.id === id) ?? []).map((d) => ({ letter: d.letter, color: departmentBadgeColor(d.id, palette) })),
         })),
-    [floor],
+    [floor, palette],
   )
   useFrame(() => {
     const f = floorState.get(floor)
@@ -1257,6 +1266,7 @@ function FrameBridge({ onReady }: { onReady: () => void }) {
 
 export default function BuildingScene({ onReady }: { onReady: () => void }) {
   const t = useT()
+  const { name } = usePalette()
   return (
     <Canvas
       className="scene"
@@ -1270,8 +1280,9 @@ export default function BuildingScene({ onReady }: { onReady: () => void }) {
     >
       <FrameBridge onReady={onReady} />
       <BaseSlab />
+      {/* A floor's materials and machines are built with their colours, so a change of light or dark builds the floors again. */}
       {data.floors.map((f) => (
-        <FloorLayer key={f.level} level={f.level} />
+        <FloorLayer key={`${name}-${f.level}`} level={f.level} />
       ))}
       <Selection />
       <HerePin />

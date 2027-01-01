@@ -5,6 +5,7 @@ import { useT } from '../i18n'
 import { go } from '../router'
 import { useAppStore, type FloorView } from '../state/store'
 import { deptColor } from '../theme/colors'
+import { usePalette } from '../theme/usePalette'
 import { categories, toFilter } from './categories'
 import { CloseIcon, InfoIcon, SearchIcon } from './Icons'
 
@@ -106,6 +107,7 @@ export function FloorPicker() {
 
 export function BottomBar() {
   const t = useT()
+  const palette = usePalette()
   const setKeyOpen = useAppStore((s) => s.setKeyOpen)
   const hereFloor = useAppStore((s) => s.here?.floor)
   return (
@@ -114,7 +116,7 @@ export function BottomBar() {
         <span className="hint">{hereFloor ? t('youAreHere', { n: hereFloor }) : t('tapHint')}</span>
         <button type="button" className="key-btn" onClick={() => setKeyOpen(true)}>
           <span className="key-swatches" aria-hidden="true">
-            {[...new Set(data.departments.map((d) => deptColor(d)?.top).filter(Boolean))].map((top) => (
+            {[...new Set(data.departments.map((d) => deptColor(d, palette)?.top).filter(Boolean))].map((top) => (
               <span key={top} style={{ background: top }} />
             ))}
           </span>

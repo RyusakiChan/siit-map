@@ -1239,6 +1239,13 @@ html {
   }
 }
 
+/* There the Ask button sits on the right edge, so the row stops before it. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 699px) {
+  .floor-picker {
+    right: 124px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

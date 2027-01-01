@@ -1223,6 +1223,22 @@ html {
   }
 }
 
+/* Keep the floor controls clear of the bottom bar on short landscape screens. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .floor-picker {
+    flex-direction: row;
+  }
+
+  .floor-btn::before {
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
